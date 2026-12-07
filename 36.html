@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolt Food kurjera piedzīvojums</title>
+<style>
+/* Antropocēns */
+/* Pamata izkārtojums — šīs rindas nemaini */
+body { font-family: Arial, sans-serif; max-width: 680px; margin: 24px auto; padding: 16px; line-height: 1.6; background-color: #34BB78; color: #1e293b; }
+.panelis { background-color: #ffffff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 18px; margin: 16px 0; }
+.panelis p { margin: 8px 0; }
+label { display: block; font-weight: bold; margin-bottom: 4px; }
+input { font: inherit; padding: 8px 12px; width: 100%; max-width: 260px; box-sizing: border-box; margin-bottom: 12px; }
+button { font: inherit; padding: 10px 14px; margin: 4px 6px 4px 0; cursor: pointer; background-color: #245b91; color: #ffffff; border: 0; border-radius: 8px; }
+button.secondary { background-color: #475569; margin-top: 10px; }
+button:disabled { cursor: not-allowed; opacity: 0.6; }
+#atbilde { font-size: 18px; font-weight: bold; margin-top: 12px; }
+img { max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!-- Antropocēns -->
+<h1>Bolt Food kurjera piedzīvojums</h1>
+<p id="noteikumi">Nogādā pasūtījumu klientam vienā no piecām vietām, atrodot pareizo adresi ne vairāk kā 3 gājienos. Par uzvaru 1. gājienā saņem 35 punktus, 2. gājienā — 25 punktus, bet 3. gājienā — 15 punktus.</p>
+<div class="panelis">
+  <label for="vards">Kurjera vārds</label>
+  <input id="vards" value="Kurjers">
+
+  <div id="pogas"></div>
+
+  <p id="atbilde" aria-live="polite">Izvēlies pirmo vietu, kur piegādāt pasūtījumu.</p>
+  <p id="gajieni">Gājieni: 0 / 3 (atlikuši: 3)</p>
+  <p id="punkti">Punkti: 0</p>
+  <p id="marsruts">Pārbaudītās vietas: vēl nav</p>
+  <button class="secondary" onclick="location.reload()">Sākt no jauna</button>
+</div>
+<script>
+/* Antropocēns */
+// === 1. UZDEVUMS — Bolt Food piegādes vietas un klienta adrese ===
+const vietas = ["Pilsētas centrs", "Parka zona", "Bibliotēka", "Sporta zāle", "Daugavas promenāde"];
+const dargumuVieta = "Bibliotēka";
+const gajienuLimits = 3;
+
+const apmekletas = [];
+let gajieni = 0;
+let punkti = 0;
+let beigas = false;
+
+document.getElementById("gajieni").textContent = "Gājieni: 0 / " + gajienuLimits + " (atlikuši: " + gajienuLimits + ")";
+
+for (let i = 0; i < vietas.length; i = i + 1) {
+  const poga = document.createElement("button");
+  poga.textContent = (i + 1) + ". " + vietas[i];
+  poga.onclick = function () { izveleties(vietas[i]); };
+  document.getElementById("pogas").append(poga);
+}
+
+function izveleties(vieta) {
+  if (beigas) {
+    return;
+  }
+
+  const speletajs = document.getElementById("vards").value;
+  gajieni = gajieni + 1;
+  const atlikusie = gajienuLimits - gajieni;
+  apmekletas.push(vieta);
+
+  let zina = "";
+
+  if (vieta === dargumuVieta) {
+    punkti = atlikusie * 10 + 15;
+    zina = "Piegāde izdevās, " + speletajs + "! Pasūtījums nogādāts uz " + vieta + " " + gajieni + ". gājienā, un tu saņēmi " + punkti + " punktus.";
+    beigas = true;
+  } else if (gajieni >= gajienuLimits) {
+    punkti = 0;
+    zina = "Spēle galā, " + speletajs + "! Gājieni beigušies, un pasūtījums netika nogādāts klientam.";
+    beigas = true;
+  } else {
+    zina = "Šī nav īstā piegādes vieta (" + vieta + "). Atlikuši gājieni: " + atlikusie + ".";
+  }
+
+  document.getElementById("atbilde").textContent = zina;
+  document.getElementById("gajieni").textContent = "Gājieni: " + gajieni + " / " + gajienuLimits + " (atlikuši: " + atlikusie + ")";
+  document.getElementById("punkti").textContent = "Punkti: " + punkti;
+  document.getElementById("marsruts").textContent = "Pārbaudītās vietas: " + apmekletas.join(" → ");
+
+  if (beigas) {
+    const pogas = document.querySelectorAll("#pogas button");
+    for (let i = 0; i < pogas.length; i = i + 1) {
+      pogas[i].disabled = true;
+    }
+  }
+}
+</script>
+</body>
+</html>
